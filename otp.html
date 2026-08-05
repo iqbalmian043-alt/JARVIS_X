@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>JARVIS_X · OTP Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #050A14;
+      color: #EAF6FF;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* ============================================================
+       GALAXY BACKGROUND
+       ============================================================ */
+    #galaxy-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       PARTICLES
+       ============================================================ */
+    .particle-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background: #7FE8FF;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.15;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(100vh) scale(0.3);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.25;
+      }
+      90% {
+        opacity: 0.25;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* ============================================================
+       OTP WRAPPER
+       ============================================================ */
+    .otp-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      animation: fadeSlideUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================================
+       OTP CARD
+       ============================================================ */
+    .otp-card {
+      background: rgba(10, 18, 32, 0.55);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(127, 232, 255, 0.12);
+      border-radius: 48px;
+      padding: 40px 36px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 229, 255, 0.04), 0 0 50px rgba(0, 229, 255, 0.06);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .otp-card::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: radial-gradient(circle at 30% 20%, rgba(0, 229, 255, 0.03), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .otp-card:hover {
+      border-color: rgba(127, 232, 255, 0.25);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 229, 255, 0.12), 0 0 70px rgba(0, 229, 255, 0.08);
+    }
+
+    /* Glass Reflection */
+    .otp-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.04), transparent 60%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      z-index: 0;
+    }
+
+    .otp-card:hover::after {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       ORB
+       ============================================================ */
+    .orb-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ai-orb {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #00E5FF, #0077AA);
+      box-shadow: 0 0 50px #00E5FF, 0 0 100px rgba(0, 229, 255, 0.2);
+      animation: pulseOrb 3.2s ease-in-out infinite, floatOrb 4.5s ease-in-out infinite;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-orb::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      animation: spinRing 10s linear infinite;
+      top: -6px;
+      left: -6px;
+      padding: 6px;
+      box-sizing: content-box;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.1);
+    }
+
+    .ai-orb i {
+      font-size: 2.2rem;
+      color: white;
+      filter: drop-shadow(0 0 15px #00E5FF);
+      z-index: 2;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 50px #00E5FF, 0 0 100px rgba(0, 229, 255, 0.2);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 70px #7FE8FF, 0 0 140px rgba(127, 232, 255, 0.3);
+      }
+    }
+
+    @keyframes floatOrb {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes spinRing {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ============================================================
+       TYPOGRAPHY
+     ============================================================ */
+    .brand {
+      font-family: 'Orbitron', monospace;
+      font-weight: 800;
+      font-size: 1.8rem;
+      text-align: center;
+      background: linear-gradient(135deg, #EAF6FF 0%, #7FE8FF 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand span {
+      color: #00E5FF;
+      -webkit-text-fill-color: #00E5FF;
+      background: none;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 1.4rem;
+      text-align: center;
+      color: #EAF6FF;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8EBBC6;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+      font-weight: 400;
+      line-height: 1.6;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtitle i {
+      color: #00E5FF;
+      margin: 0 4px;
+    }
+
+    /* ============================================================
+       OTP INPUT
+     ============================================================ */
+    .otp-container {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .otp-input {
+      width: 52px;
+      height: 64px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      background: rgba(255, 255, 255, 0.03);
+      border: 2px solid rgba(127, 232, 255, 0.08);
+      border-radius: 16px;
+      color: #EAF6FF;
+      outline: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+      caret-color: #00E5FF;
+    }
+
+    .otp-input:focus {
+      border-color: #00E5FF;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.15), inset 0 0 15px rgba(0, 229, 255, 0.05);
+      transform: scale(1.04);
+      background: rgba(0, 229, 255, 0.04);
+    }
+
+    .otp-input:focus-visible {
+      outline: 2px solid #00E5FF;
+      outline-offset: 2px;
+    }
+
+    .otp-input.error {
+      border-color: #FF4C4C;
+      box-shadow: 0 0 25px rgba(255, 76, 76, 0.15);
+      animation: shake 0.4s ease;
+    }
+
+    .otp-input.success {
+      border-color: #00FF99;
+      box-shadow: 0 0 25px rgba(0, 255, 153, 0.15);
+    }
+
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-6px);
+      }
+      75% {
+        transform: translateX(6px);
+      }
+    }
+
+    /* ============================================================
+       STATUS MESSAGE
+     ============================================================ */
+    .status-message {
+      text-align: center;
+      font-size: 0.85rem;
+      min-height: 28px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .status-message.error {
+      color: #FF4C4C;
+    }
+
+    .status-message.success {
+      color: #00FF99;
+    }
+
+    .status-message.info {
+      color: #8EBBC6;
+    }
+
+    .status-message i {
+      font-size: 0.9rem;
+    }
+
+    /* ============================================================
+       TIMER
+     ============================================================ */
+    .timer-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #8EBBC6;
+      position: relative;
+      z-index: 2;
+    }
+
+    .timer {
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #00E5FF;
+      min-width: 60px;
+      text-align: center;
+      background: rgba(0, 229, 255, 0.05);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 229, 255, 0.1);
+    }
+
+    .timer.warning {
+      color: #f0a500;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ============================================================
+       BUTTONS
+     ============================================================ */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #00E5FF, #0077AA);
+      border: none;
+      border-radius: 40px;
+      color: #050A14;
+      font-weight: 700;
+      font-size: 1.05rem;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 8px 40px rgba(0, 229, 255, 0.35);
+      background: linear-gradient(135deg, #33f0ff, #0088cc);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(127, 232, 255, 0.15);
+      color: #8EBBC6;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+      backdrop-filter: blur(4px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: #00E5FF;
+      color: #EAF6FF;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ============================================================
+       BOTTOM LINKS
+     ============================================================ */
+    .bottom-links {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bottom-links a {
+      color: #8EBBC6;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bottom-links a:hover {
+      color: #00E5FF;
+      border-bottom-color: #00E5FF;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+    }
+
+    .bottom-links a i {
+      font-size: 0.8rem;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+     ============================================================ */
+    @media (max-width: 640px) {
+      .otp-card {
+        padding: 32px 24px;
+        border-radius: 32px;
+      }
+
+      .brand {
+        font-size: 1.6rem;
+      }
+
+      .title {
+        font-size: 1.2rem;
+      }
+
+      .otp-input {
+        width: 44px;
+        height: 56px;
+        font-size: 1.5rem;
+      }
+
+      .otp-container {
+        gap: 8px;
+      }
+
+      .timer-section {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn-ghost {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .otp-card {
+        padding: 24px 16px;
+        border-radius: 24px;
+      }
+
+      .otp-input {
+        width: 38px;
+        height: 48px;
+        font-size: 1.2rem;
+        border-radius: 12px;
+      }
+
+      .otp-container {
+        gap: 6px;
+      }
+
+      .brand {
+        font-size: 1.4rem;
+      }
+
+      .title {
+        font-size: 1.05rem;
+      }
+
+      .subtitle {
+        font-size: 0.8rem;
+        margin-bottom: 20px;
+      }
+
+      .btn-primary {
+        padding: 14px;
+        font-size: 0.95rem;
+      }
+    }
+
+    /* ============================================================
+       ACCESSIBILITY
+     ============================================================ */
+    :focus-visible {
+      outline: 2px solid #00E5FF;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .otp-wrapper {
+        animation: none !important;
+      }
+
+      .ai-orb,
+      .otp-card::after {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       GALAXY BACKGROUND
+       ============================================================ -->
+  <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       PARTICLES
+       ============================================================ -->
+  <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       OTP CARD
+       ============================================================ -->
+  <main class="otp-wrapper" role="main" aria-label="OTP verification">
+    <div class="otp-card">
+
+      <!-- Orb -->
+      <div class="orb-section" aria-hidden="true">
+        <div class="ai-orb">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+      </div>
+
+      <!-- Brand -->
+      <div class="brand">JARVIS<span>_X</span></div>
+
+      <!-- Title -->
+      <h1 class="title">Verify Your Account</h1>
+
+      <!-- Subtitle -->
+      <p class="subtitle">
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        Enter the 6-digit verification code sent to your device
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      </p>
+
+      <!-- ============================================================
+           OTP FORM
+           ============================================================ -->
+      <form id="otpForm" novalidate aria-label="OTP verification form">
+
+        <!-- OTP Inputs -->
+        <div class="otp-container" id="otpContainer" role="group" aria-label="6-digit OTP input">
+          <input type="text" class="otp-input" id="otp0" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 1" required>
+          <input type="text" class="otp-input" id="otp1" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 2" required>
+          <input type="text" class="otp-input" id="otp2" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 3" required>
+          <input type="text" class="otp-input" id="otp3" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 4" required>
+          <input type="text" class="otp-input" id="otp4" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 5" required>
+          <input type="text" class="otp-input" id="otp5" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 6" required>
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-message" id="statusMessage" role="alert" aria-live="polite">
+          <span>Enter the 6-digit code</span>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-section">
+          <span><i class="fas fa-clock" aria-hidden="true"></i> Resend in</span>
+          <span class="timer" id="timerDisplay">01:00</span>
+        </div>
+
+        <!-- Verify Button -->
+        <button type="submit" class="btn-primary" id="verifyBtn" aria-label="Verify OTP">
+          <span>Verify OTP</span>
+        </button>
+
+        <!-- Resend Button -->
+        <button type="button" class="btn-ghost" id="resendBtn" disabled aria-label="Resend OTP">
+          <i class="fas fa-redo" aria-hidden="true"></i> Resend OTP
+        </button>
+
+        <!-- Bottom Links -->
+        <div class="bottom-links">
+          <a href="#" aria-label="Back to login">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Login
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       ============================================================ -->
+  <script>
+    "use strict";
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+      /* ============================================================
+         1. GALAXY BACKGROUND
+         ============================================================ */
+      const canvas = document.getElementById('galaxy-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const stars = [];
+      const STAR_COUNT = 200;
+      for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.4,
+          alpha: Math.random() * 0.7 + 0.2,
+          speed: Math.random() * 0.01 + 0.002,
+        });
+      }
+
+      const nebulaColors = [
+        { r: 0, g: 70, b: 190, a: 0.025 },
+        { r: 100, g: 30, b: 170, a: 0.02 },
+        { r: 0, g: 160, b: 210, a: 0.02 },
+      ];
+      let nebulaOffset = 0;
+      let animationId = null;
+
+      function drawGalaxy() {
+        ctx.clearRect(0, 0, w, h);
+
+        nebulaOffset += 0.0005;
+
+        for (let i = 0; i < nebulaColors.length; i++) {
+          const c = nebulaColors[i];
+          const cx = w * (0.25 + 0.5 * Math.sin(nebulaOffset + i * 2.2));
+          const cy = h * (0.35 + 0.4 * Math.cos(nebulaOffset * 0.6 + i * 1.7));
+          const rad = Math.min(w, h) * (0.35 + 0.15 * Math.sin(nebulaOffset * 0.5 + i));
+
+          const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
+          grad.addColorStop(0, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (c.a + 0.02) + ')');
+          grad.addColorStop(0.6, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + c.a + ')');
+          grad.addColorStop(1, 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let j = 0; j < stars.length; j++) {
+          const s = stars[j];
+          s.x += s.speed * 0.12;
+          s.y -= s.speed * 0.04;
+
+          if (s.x > w + 10) s.x = -10;
+          if (s.y < -10) s.y = h + 10;
+
+          const twinkle = 0.6 + 0.4 * Math.sin(performance.now() * 0.0015 + s.x * 0.5);
+          ctx.globalAlpha = s.alpha * twinkle;
+          ctx.fillStyle = '#EAF6FF';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+        animationId = requestAnimationFrame(drawGalaxy);
+      }
+
+      drawGalaxy();
+
+      /* ============================================================
+         2. PARTICLES
+         ============================================================ */
+      const particleLayer = document.getElementById('particleLayer');
+      for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (Math.random() * 25 + 20) + 's';
+        p.style.animationDelay = (Math.random() * 20) + 's';
+        p.style.opacity = Math.random() * 0.15 + 0.05;
+        particleLayer.appendChild(p);
+      }
+
+      /* ============================================================
+         3. OTP FUNCTIONALITY
+         ============================================================ */
+      const OTP = {
+        inputs: null,
+        container: null,
+        form: null,
+        timer: null,
+        timeSeconds: 60,
+        attempts: 3,
+        correctOTP: '123456',
+
+        init: function() {
+          this.inputs = document.querySelectorAll('.otp-input');
+          this.container = document.getElementById('otpContainer');
+          this.form = document.getElementById('otpForm');
+
+          if (!this.inputs.length || !this.container) return;
+
+          this.setupInputs();
+          this.setupTimer();
+          this.setupForm();
+          this.setupResend();
+          this.focusFirst();
+        },
+
+        setupInputs: function() {
+          var self = this;
+
+          this.inputs.forEach(function(input, index) {
+            input.addEventListener('input', function(e) {
+              self.handleInput(e, index);
+            });
+
+            input.addEventListener('keydown', function(e) {
+              self.handleKeydown(e, index);
+            });
+
+            input.addEventListener('paste', function(e) {
+              self.handlePaste(e);
+            });
+
+            input.addEventListener('focus', function() {
+              input.select();
+            });
+          });
+        },
+
+        handleInput: function(e, index) {
+          var input = e.target;
+          input.value = input.value.replace(/\D/g, '');
+          if (input.value.length > 1) {
+            input.value = input.value.slice(0, 1);
+          }
+
+          input.classList.remove('error', 'success');
+          this.clearStatus();
+
+          if (input.value !== '') {
+            this.focusNext(index);
+          }
+
+          if (this.getOTP().length === 6) {
+            var self = this;
+            setTimeout(function() {
+              if (self.form) self.form.dispatchEvent(new Event('submit'));
+            }, 300);
+          }
+        },
+
+        handleKeydown: function(e, index) {
+          if (e.key === 'Backspace') {
+            if (e.target.value === '' && index > 0) {
+              this.focusPrev(index);
+            } else if (e.target.value !== '') {
+              e.target.value = '';
+              e.preventDefault();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            this.focusPrev(index);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            this.focusNext(index);
+          } else if (e.key === 'Delete') {
+            e.target.value = '';
+          }
+        },
+
+        handlePaste: function(e) {
+          e.preventDefault();
+          var pasted = (e.clipboardData || window.clipboardData).getData('text');
+          var digits = pasted.replace(/\D/g, '').slice(0, 6);
+          if (digits.length > 0) {
+            this.setOTP(digits);
+          }
+        },
+
+        focusNext: function(index) {
+          if (index < this.inputs.length - 1) {
+            this.inputs[index + 1].focus();
+          } else {
+            this.inputs[index].blur();
+          }
+        },
+
+        focusPrev: function(index) {
+          if (index > 0) {
+            this.inputs[index - 1].focus();
+          }
+        },
+
+        focusFirst: function() {
+          if (this.inputs.length) {
+            this.inputs[0].focus();
+          }
+        },
+
+        getOTP: function() {
+          var otp = '';
+          this.inputs.forEach(function(input) {
+            otp += input.value;
+          });
+          return otp;
+        },
+
+        setOTP: function(value) {
+          var digits = value.toString().slice(0, 6).split('');
+          this.inputs.forEach(function(input, idx) {
+            input.value = digits[idx] || '';
+          });
+
+          for (var i = this.inputs.length - 1; i >= 0; i--) {
+            if (this.inputs[i].value !== '') {
+              if (i < this.inputs.length - 1) {
+                this.inputs[i + 1].focus();
+              } else {
+                this.inputs[i].blur();
+              }
+              return;
+            }
+          }
+          this.inputs[0].focus();
+        },
+
+        clearOTP: function() {
+          this.inputs.forEach(function(input) {
+            input.value = '';
+          });
+          this.inputs[0].focus();
+        },
+
+        setStatus: function(message, type) {
+          type = type || 'info';
+          var status = document.getElementById('statusMessage');
+          if (!status) return;
+          status.className = 'status-message ' + type;
+          var icon = type === 'error' ? 'fa-exclamation-circle' :
+                     type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+          status.innerHTML = '<i class="fas ' + icon + '"></i> <span>' + message + '</span>';
+        },
+
+        clearStatus: function() {
+          var status = document.getElementById('statusMessage');
+          if (!status) return;
+          status.className = 'status-message';
+          status.innerHTML = '<span>Enter the 6-digit code</span>';
+        },
+
+        setupTimer: function() {
+          this.timer = document.getElementById('timerDisplay');
+          if (!this.timer) return;
+          this.startTimer(60);
+        },
+
+        startTimer: function(seconds) {
+          var self = this;
+          this.timeSeconds = seconds;
+          this.updateTimerDisplay();
+
+          if (window.timerInterval) {
+            clearInterval(window.timerInterval);
+          }
+
+          var resendBtn = document.getElementById('resendBtn');
+          if (resendBtn) resendBtn.disabled = true;
+          this.timer.classList.remove('warning');
+
+          window.timerInterval = setInterval(function() {
+            self.timeSeconds--;
+            self.updateTimerDisplay();
+
+            if (self.timeSeconds <= 10) {
+              self.timer.classList.add('warning');
+            }
+
+            if (self.timeSeconds <= 0) {
+              clearInterval(window.timerInterval);
+              self.timer.classList.remove('warning');
+              self.timer.textContent = '00:00';
+              if (resendBtn) resendBtn.disabled = false;
+              self.setStatus('OTP expired. Request a new one.', 'error');
+            }
+          }, 1000);
+        },
+
+        updateTimerDisplay: function() {
+          if (!this.timer) return;
+          var mins = Math.floor(this.timeSeconds / 60);
+          var secs = this.timeSeconds % 60;
+          this.timer.textContent =
+            String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        },
+
+        setupResend: function() {
+          var resendBtn = document.getElementById('resendBtn');
+          if (!resendBtn) return;
+
+          var self = this;
+          resendBtn.addEventListener('click', function() {
+            self.resetTimer();
+            self.attempts = 3;
+            self.clearOTP();
+            self.inputs.forEach(function(inp) {
+              inp.classList.remove('error', 'success');
+            });
+            self.setStatus('New OTP sent successfully!', 'success');
+          });
+        },
+
+        resetTimer: function() {
+          if (window.timerInterval) clearInterval(window.timerInterval);
+          this.startTimer(60);
+          var verifyBtn = document.getElementById('verifyBtn');
+          if (verifyBtn) verifyBtn.disabled = false;
+        },
+
+        setupForm: function() {
+          var self = this;
+          if (!this.form) return;
+
+          this.form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            self.verifyOTP();
+          });
+        },
+
+        verifyOTP: function() {
+          var otp = this.getOTP();
+          var self = this;
+
+          if (otp.length < 6) {
+            this.setStatus('Please enter all 6 digits', 'error');
+            this.inputs.forEach(function(inp, idx) {
+              if (inp.value === '') {
+                inp.classList.add('error');
+                setTimeout(function() {
+                  inp.classList.remove('error');
+                }, 600);
+                inp.focus();
+              }
+            });
+            return;
+          }
+
+          if (otp === this.correctOTP) {
+            this.inputs.forEach(function(inp) {
+              inp.classList.add('success');
+            });
+            this.setStatus('✅ Verification successful! Redirecting...', 'success');
+
+            var verifyBtn = document.getElementById('verifyBtn');
+            if (verifyBtn) {
+              verifyBtn.disabled = true;
+              verifyBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Verifying...';
+
+              setTimeout(function() {
+                verifyBtn.innerHTML = '<i class="fas fa-check"></i> Verified';
+                verifyBtn.style.background = 'linear-gradient(135deg, #00FF99, #00b894)';
+
+                setTimeout(function() {
+                  alert('🎉 OTP Verified Successfully!');
+                  verifyBtn.innerHTML = '<span>Verify OTP</span>';
+                  verifyBtn.style.background = '';
+                  verifyBtn.disabled = false;
+                  self.inputs.forEach(function(inp) {
+                    inp.classList.remove('success');
+                  });
+                  self.clearOTP();
+                  self.clearStatus();
+                }, 1200);
+              }, 1500);
+            }
+          } else {
+            this.attempts--;
+            this.inputs.forEach(function(inp) {
+              inp.classList.add('error');
+              setTimeout(function() {
+                inp.classList.remove('error');
+              }, 600);
+            });
+
+            if (this.attempts <= 0) {
+              this.setStatus('❌ Too many failed attempts. Request a new OTP.', 'error');
+              var verifyBtn2 = document.getElementById('verifyBtn');
+              if (verifyBtn2) {
+                verifyBtn2.disabled = true;
+                setTimeout(function() {
+                  verifyBtn2.disabled = false;
+                  self.resetTimer();
+                  self.clearOTP();
+                }, 3000);
+              }
+            } else {
+              this.setStatus(
+                '❌ Invalid OTP. ' + this.attempts + ' attempt' +
+                (this.attempts > 1 ? 's' : '') + ' remaining.',
+                'error'
+              );
+              this.clearOTP();
+            }
+          }
+        }
+      };
+
+      /* ============================================================
+         4. RIPPLE EFFECT
+         ============================================================ */
+      document.querySelectorAll('.btn-primary').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+          var rect = this.getBoundingClientRect();
+          var ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          var size = Math.max(rect.width, rect.height);
+          ripple.style.width = ripple.style.height = size + 'px';
+          ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          this.appendChild(ripple);
+          setTimeout(function() {
+            ripple.remove();
+          }, 600);
+        });
+      });
+
+      /* ============================================================
+         5. INITIALIZE OTP
+         ============================================================ */
+      OTP.init();
+
+      /* ============================================================
+         6. KEYBOARD SUPPORT
+         ============================================================ */
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          var status = document.getElementById('statusMessage');
+          if (status) {
+            status.className = 'status-message';
+            status.innerHTML = '<span>Enter the 6-digit code</span>';
+          }
+        }
+      });
+
+      /* ============================================================
+         7. CLEANUP
+         ============================================================ */
+      window.addEventListener('beforeunload', function() {
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+        }
+        if (window.timerInterval) {
+          clearInterval(window.timerInterval);
+        }
+      });
+
+      console.log('🟦 JARVIS_X OTP Page initialized successfully');
+    });
+  </script>
+</body>
+</html>

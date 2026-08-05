@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>JARVIS_X · Login</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome (self-hosted fallback but we use CDN for icons – production would bundle) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #050A14;
+      color: #EAF6FF;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ===== ANIMATED GALAXY / NEBULA / STARS ===== */
+    #galaxy-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===== FLOATING PARTICLES (pure CSS layer) ===== */
+    .particle-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: #7FE8FF;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.3;
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* ===== MAIN CARD CONTAINER ===== */
+    .login-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      padding: 1.5rem;
+      animation: fadeSlideUp 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== GLASS CARD ===== */
+    .login-card {
+      background: rgba(10, 18, 32, 0.55);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(0, 229, 255, 0.15);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 229, 255, 0.05), 0 0 40px rgba(0, 229, 255, 0.08);
+      border-radius: 48px;
+      padding: 2.5rem 2.2rem;
+      transition: box-shadow 0.4s ease, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: radial-gradient(circle at 30% 20%, rgba(0, 229, 255, 0.03), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .login-card:hover {
+      border-color: rgba(0, 229, 255, 0.3);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 229, 255, 0.2), 0 0 60px rgba(0, 229, 255, 0.15);
+    }
+
+    /* ===== AI ORB + RING (floating) ===== */
+    .orb-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+      position: relative;
+      z-index: 2;
+    }
+    .ai-orb {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #00E5FF, #0077aa);
+      box-shadow: 0 0 40px #00E5FF, 0 0 100px rgba(0, 229, 255, 0.3);
+      animation: pulseOrb 3s ease-in-out infinite, floatOrb 4s ease-in-out infinite;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ai-orb::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      animation: spinRing 8s linear infinite;
+      top: -6px;
+      left: -6px;
+      padding: 6px;
+      box-sizing: content-box;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+    }
+    .ai-orb .orb-icon {
+      font-size: 2.2rem;
+      color: white;
+      filter: drop-shadow(0 0 10px #00E5FF);
+      z-index: 2;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 40px #00E5FF, 0 0 80px rgba(0, 229, 255, 0.2); }
+      50% { transform: scale(1.05); box-shadow: 0 0 60px #7FE8FF, 0 0 120px rgba(127, 232, 255, 0.4); }
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .welcome {
+      font-family: 'Orbitron', monospace;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #8EBBC6;
+      text-align: center;
+      margin-bottom: 0.2rem;
+    }
+    .brand {
+      font-family: 'Orbitron', monospace;
+      font-weight: 800;
+      font-size: 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, #EAF6FF 0%, #7FE8FF 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.8rem;
+    }
+    .brand span {
+      color: #00E5FF;
+      -webkit-text-fill-color: #00E5FF;
+      background: none;
+    }
+
+    /* ===== FORM ===== */
+    .login-form {
+      position: relative;
+      z-index: 2;
+    }
+    .input-group {
+      margin-bottom: 1.6rem;
+      position: relative;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #4D6A75;
+      margin-bottom: 0.4rem;
+      transition: color 0.2s;
+    }
+    .input-group .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      border: 1.5px solid rgba(127, 232, 255, 0.08);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+    .input-wrap:focus-within {
+      border-color: #00E5FF;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), inset 0 0 10px rgba(0, 229, 255, 0.05);
+      background: rgba(0, 229, 255, 0.02);
+    }
+    .input-wrap .icon-left {
+      padding: 0 0 0 1rem;
+      color: #4D6A75;
+      font-size: 1rem;
+      transition: color 0.3s;
+      width: 2.5rem;
+      text-align: center;
+    }
+    .input-wrap:focus-within .icon-left {
+      color: #00E5FF;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 1rem 1rem 1rem 0.2rem;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #EAF6FF;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .input-wrap input::placeholder {
+      color: #4D6A75;
+      font-weight: 400;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+    .input-wrap .toggle-pwd {
+      padding-right: 1rem;
+      color: #4D6A75;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1rem;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+    .input-wrap .toggle-pwd:hover {
+      color: #7FE8FF;
+    }
+    .input-wrap .validation-icon {
+      padding-right: 0.8rem;
+      font-size: 0.9rem;
+      color: #4D6A75;
+    }
+    .input-error {
+      font-size: 0.75rem;
+      color: #FF4C4C;
+      margin-top: 0.3rem;
+      padding-left: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+      min-height: 1.2rem;
+    }
+    .input-error.show {
+      opacity: 1;
+    }
+    .input-error i {
+      font-size: 0.7rem;
+    }
+
+    /* ===== REMEMBER + FORGOT ===== */
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1.2rem 0 1.8rem;
+    }
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #8EBBC6;
+      cursor: pointer;
+    }
+    .remember-me input[type="checkbox"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid #4D6A75;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .remember-me input[type="checkbox"]:checked {
+      background: #00E5FF;
+      border-color: #00E5FF;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+    }
+    .remember-me input[type="checkbox"]:checked::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      color: #050A14;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+    }
+    .forgot-link {
+      color: #4D6A75;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: 0.2s;
+      font-weight: 500;
+    }
+    .forgot-link:hover {
+      color: #7FE8FF;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #00E5FF, #0077aa);
+      border: none;
+      border-radius: 40px;
+      color: #050A14;
+      font-weight: 700;
+      font-size: 1.1rem;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 40px rgba(0, 229, 255, 0.4);
+      background: linear-gradient(135deg, #33f0ff, #0088cc);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.8rem 0 1.5rem;
+      color: #4D6A75;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+    }
+
+    /* ===== SOCIAL BUTTONS ===== */
+    .social-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+    .btn-social {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.9rem 0.5rem;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(127, 232, 255, 0.08);
+      color: #EAF6FF;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-social i {
+      font-size: 1.2rem;
+    }
+    .btn-social.google:hover {
+      background: rgba(234, 67, 53, 0.15);
+      border-color: #EA4335;
+      box-shadow: 0 0 20px rgba(234, 67, 53, 0.15);
+      transform: translateY(-2px);
+    }
+    .btn-social.apple:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #aaa;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+      transform: translateY(-2px);
+    }
+    .btn-social.google i { color: #EA4335; }
+    .btn-social.apple i { color: #EAF6FF; }
+
+    /* ===== CREATE ACCOUNT ===== */
+    .create-account {
+      text-align: center;
+      margin-top: 0.2rem;
+    }
+    .create-account a {
+      color: #8EBBC6;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.2s;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+    .create-account a:hover {
+      color: #00E5FF;
+      border-bottom-color: #00E5FF;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .login-wrapper { padding: 1rem; }
+      .login-card { padding: 1.8rem 1.2rem; border-radius: 32px; }
+      .brand { font-size: 1.6rem; }
+      .social-row { flex-direction: column; gap: 0.7rem; }
+    }
+    @media (max-width: 420px) {
+      .login-card { padding: 1.5rem 1rem; }
+      .flex-row { flex-wrap: wrap; gap: 0.8rem; }
+    }
+
+    /* ===== ACCESSIBILITY ===== */
+    button, input, a { font-family: inherit; }
+    input:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid #00E5FF;
+      outline-offset: 2px;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <!-- GALAXY BACKGROUND (Canvas) -->
+  <canvas id="galaxy-canvas"></canvas>
+
+  <!-- PARTICLES LAYER (CSS) -->
+  <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+
+  <!-- LOGIN CARD -->
+  <main class="login-wrapper" role="main" aria-label="JARVIS_X login">
+    <div class="login-card">
+      <!-- ORB -->
+      <div class="orb-section" aria-hidden="true">
+        <div class="ai-orb">
+          <i class="fas fa-microchip orb-icon" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <p class="welcome">Welcome back</p>
+      <h1 class="brand">JARVIS<span>_X</span></h1>
+
+      <!-- FORM -->
+      <form class="login-form" id="loginForm" novalidate aria-label="Login form">
+        <!-- Email / Phone -->
+        <div class="input-group">
+          <label for="emailPhone">Email or Phone</label>
+          <div class="input-wrap">
+            <span class="icon-left"><i class="fas fa-user" aria-hidden="true"></i></span>
+            <input type="text" id="emailPhone" placeholder="you@example.com or +1 234 567 890" autocomplete="username" aria-label="Email or phone" required>
+            <span class="validation-icon" id="emailPhoneIcon" aria-hidden="true"><i class="fas fa-circle" style="color:#4D6A75;"></i></span>
+          </div>
+          <div class="input-error" id="emailPhoneError" role="alert"><i class="fas fa-exclamation-circle"></i> <span>Required</span></div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="icon-left"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" aria-label="Password" required minlength="6">
+            <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Toggle password visibility" tabindex="0"><i class="fas fa-eye" id="pwdIcon"></i></button>
+            <span class="validation-icon" id="passwordIcon" aria-hidden="true"><i class="fas fa-circle" style="color:#4D6A75;"></i></span>
+          </div>
+          <div class="input-error" id="passwordError" role="alert"><i class="fas fa-exclamation-circle"></i> <span>Min 6 characters</span></div>
+        </div>
+
+        <!-- Remember & Forgot -->
+        <div class="flex-row">
+          <label class="remember-me" for="remember">
+            <input type="checkbox" id="remember" checked> Remember me
+          </label>
+          <a href="#" class="forgot-link" aria-label="Forgot password">Forgot password?</a>
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit" class="btn-primary" id="loginBtn" aria-label="Log in to JARVIS_X">
+          <span>Log in</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="divider" aria-hidden="true">or continue with</div>
+
+        <!-- Social -->
+        <div class="social-row">
+          <button type="button" class="btn-social google" aria-label="Continue with Google"><i class="fab fa-google"></i> Google</button>
+          <button type="button" class="btn-social apple" aria-label="Continue with Apple"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+
+        <!-- Create account -->
+        <div class="create-account">
+          <a href="#" aria-label="Create new account">Create new account →</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ============================================================
+      // 1. GALAXY CANVAS (moving nebula + stars)
+      // ============================================================
+      const canvas = document.getElementById('galaxy-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Stars
+      const stars = [];
+      const STAR_COUNT = 220;
+      for (let i = 0; i < STAR_COUNT; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.5,
+          alpha: Math.random() * 0.7 + 0.3,
+          speed: Math.random() * 0.008 + 0.002,
+        });
+      }
+
+      // Nebula colors
+      const nebulaColors = [
+        { r: 0, g: 80, b: 180, a: 0.03 },
+        { r: 120, g: 40, b: 180, a: 0.02 },
+        { r: 0, g: 180, b: 220, a: 0.025 },
+      ];
+      let nebulaOffset = 0;
+
+      function drawGalaxy() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Nebula blobs (moving)
+        nebulaOffset += 0.0006;
+        for (let i = 0; i < nebulaColors.length; i++) {
+          const c = nebulaColors[i];
+          const cx = w * (0.3 + 0.4 * Math.sin(nebulaOffset + i * 2.0));
+          const cy = h * (0.4 + 0.3 * Math.cos(nebulaOffset * 0.7 + i * 1.5));
+          const rad = Math.min(w, h) * (0.3 + 0.15 * Math.sin(nebulaOffset * 0.5 + i));
+          const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
+          grad.addColorStop(0, `rgba(${c.r},${c.g},${c.b},${c.a + 0.02})`);
+          grad.addColorStop(0.6, `rgba(${c.r},${c.g},${c.b},${c.a})`);
+          grad.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stars (twinkle drift)
+        for (const s of stars) {
+          s.x += s.speed * 0.15;
+          s.y -= s.speed * 0.05;
+          if (s.x > w + 10) s.x = -10;
+          if (s.y < -10) s.y = h + 10;
+          const twinkle = 0.7 + 0.3 * Math.sin(performance.now() * 0.002 + s.x);
+          ctx.globalAlpha = s.alpha * twinkle;
+          ctx.fillStyle = '#EAF6FF';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(drawGalaxy);
+      }
+      drawGalaxy();
+
+      // ============================================================
+      // 2. FLOATING PARTICLES (CSS)
+      // ============================================================
+      const particleLayer = document.getElementById('particleLayer');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (Math.random() * 25 + 20) + 's';
+        p.style.animationDelay = (Math.random() * 20) + 's';
+        p.style.opacity = Math.random() * 0.2 + 0.05;
+        particleLayer.appendChild(p);
+      }
+
+      // ============================================================
+      // 3. LOGIN VALIDATION + UI
+      // ============================================================
+      const form = document.getElementById('loginForm');
+      const emailPhone = document.getElementById('emailPhone');
+      const password = document.getElementById('password');
+      const emailError = document.getElementById('emailPhoneError');
+      const pwdError = document.getElementById('passwordError');
+      const emailIcon = document.getElementById('emailPhoneIcon');
+      const pwdIconEl = document.getElementById('passwordIcon');
+      const togglePwdBtn = document.getElementById('togglePwd');
+      const pwdEye = document.getElementById('pwdIcon');
+      const loginBtn = document.getElementById('loginBtn');
+
+      // helpers
+      function setValid(icon, valid) {
+        icon.innerHTML = valid ? '<i class="fas fa-check-circle" style="color:#00E5FF;"></i>' : '<i class="fas fa-circle" style="color:#4D6A75;"></i>';
+      }
+      function showError(el, msg, show) {
+        const span = el.querySelector('span');
+        if (span) span.textContent = msg;
+        el.classList.toggle('show', show);
+      }
+
+      // Validate email/phone
+      function validateEmailPhone(value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phoneRegex = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/;
+        if (!value.trim()) return { valid: false, msg: 'Email or phone required' };
+        if (emailRegex.test(value.trim()) || phoneRegex.test(value.trim())) {
+          return { valid: true, msg: '' };
+        }
+        return { valid: false, msg: 'Invalid email or phone' };
+      }
+
+      function validatePassword(value) {
+        if (!value) return { valid: false, msg: 'Password required' };
+        if (value.length < 6) return { valid: false, msg: 'Minimum 6 characters' };
+        return { valid: true, msg: '' };
+      }
+
+      function validateField(input, validator, errorEl, iconEl) {
+        const val = input.value;
+        const result = validator(val);
+        if (result.valid) {
+          setValid(iconEl, true);
+          showError(errorEl, '', false);
+          input.setAttribute('aria-invalid', 'false');
+        } else {
+          setValid(iconEl, false);
+          showError(errorEl, result.msg, true);
+          input.setAttribute('aria-invalid', 'true');
+        }
+        return result.valid;
+      }
+
+      emailPhone.addEventListener('blur', function() {
+        validateField(this, validateEmailPhone, emailError, emailIcon);
+      });
+      password.addEventListener('blur', function() {
+        validateField(this, validatePassword, pwdError, pwdIconEl);
+      });
+
+      emailPhone.addEventListener('input', function() {
+        if (this.value.trim() === '') {
+          setValid(emailIcon, false);
+          showError(emailError, 'Required', true);
+          this.setAttribute('aria-invalid', 'true');
+        } else {
+          const res = validateEmailPhone(this.value);
+          if (res.valid) {
+            setValid(emailIcon, true);
+            showError(emailError, '', false);
+            this.setAttribute('aria-invalid', 'false');
+          } else {
+            setValid(emailIcon, false);
+            showError(emailError, res.msg, true);
+            this.setAttribute('aria-invalid', 'true');
+          }
+        }
+      });
+      password.addEventListener('input', function() {
+        if (this.value === '') {
+          setValid(pwdIconEl, false);
+          showError(pwdError, 'Password required', true);
+          this.setAttribute('aria-invalid', 'true');
+        } else {
+          const res = validatePassword(this.value);
+          if (res.valid) {
+            setValid(pwdIconEl, true);
+            showError(pwdError, '', false);
+            this.setAttribute('aria-invalid', 'false');
+          } else {
+            setValid(pwdIconEl, false);
+            showError(pwdError, res.msg, true);
+            this.setAttribute('aria-invalid', 'true');
+          }
+        }
+      });
+
+      // Toggle password
+      togglePwdBtn.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        pwdEye.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+      });
+
+      // Ripple effect on login button
+      loginBtn.addEventListener('click', function(e) {
+        const rect = this.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+
+      // Form submit
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const isEmailValid = validateField(emailPhone, validateEmailPhone, emailError, emailIcon);
+        const isPwdValid = validateField(password, validatePassword, pwdError, pwdIconEl);
+
+        if (isEmailValid && isPwdValid) {
+          // Success simulation
+          const original = loginBtn.innerHTML;
+          loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Authenticating...';
+          loginBtn.disabled = true;
+          setTimeout(() => {
+            loginBtn.innerHTML = '<span>✓ Logged in</span>';
+            loginBtn.style.background = 'linear-gradient(135deg, #00E5FF, #00b894)';
+            setTimeout(() => {
+              loginBtn.innerHTML = original;
+              loginBtn.style.background = '';
+              loginBtn.disabled = false;
+              // Reset success state
+              alert('✅ Login successful (demo)');
+            }, 1200);
+          }, 1800);
+        } else {
+          // shake or focus first invalid
+          if (!isEmailValid) emailPhone.focus();
+          else if (!isPwdValid) password.focus();
+        }
+      });
+
+      // Keyboard accessibility for toggle button
+      togglePwdBtn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.click();
+        }
+      });
+
+      // Social buttons (demo)
+      document.querySelectorAll('.btn-social').forEach(btn => {
+        btn.addEventListener('click', function() {
+          alert(`Continue with ${this.classList.contains('google') ? 'Google' : 'Apple'} (demo)`);
+        });
+      });
+
+      // Forgot / create account (demo)
+      document.querySelector('.forgot-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('Password reset flow (demo)');
+      });
+      document.querySelector('.create-account a').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('Create new account (demo)');
+      });
+
+      // Initial validation state (set icons)
+      setValid(emailIcon, false);
+      setValid(pwdIconEl, false);
+    })();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Login - JARVIS_X Offline AI Operating System</title>
+  <meta name="description" content="Sign in to access your JARVIS_X dashboard and offline AI operating system." />
+  <meta name="keywords" content="JARVIS, AI, Login, Sign In, Offline AI, Operating System" />
+  <meta name="author" content="JARVIS_X Team" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Login - JARVIS_X Offline AI Operating System" />
+  <meta property="og:description" content="Sign in to access your JARVIS_X dashboard and AI operating system." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050A14" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background: #050A14;
+      color: #EAF6FF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* ============================================================
+       PARTICLES
+     ============================================================ */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background: #7FE8FF;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.12;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) scale(0.3); opacity: 0; }
+      10% { opacity: 0.2; }
+      90% { opacity: 0.2; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* ============================================================
+       MOUSE GLOW
+     ============================================================ */
+    #mouse-glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      transition: none;
+    }
+
+    /* ============================================================
+       LOGIN WRAPPER
+     ============================================================ */
+    .login-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      animation: fadeSlideUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       LOGIN CARD
+     ============================================================ */
+    .login-card {
+      background: rgba(10, 18, 32, 0.55);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(127, 232, 255, 0.12);
+      border-radius: 48px;
+      padding: 40px 36px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 229, 255, 0.04), 0 0 50px rgba(0, 229, 255, 0.06);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: radial-gradient(circle at 30% 20%, rgba(0, 229, 255, 0.03), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .login-card:hover {
+      border-color: rgba(127, 232, 255, 0.25);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 229, 255, 0.12), 0 0 70px rgba(0, 229, 255, 0.08);
+    }
+
+    /* Glass Reflection */
+    .login-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.04), transparent 60%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      z-index: 0;
+    }
+
+    .login-card:hover::after {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       ORB
+     ============================================================ */
+    .orb-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ai-orb {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #00E5FF, #0077AA);
+      box-shadow: 0 0 50px #00E5FF, 0 0 100px rgba(0, 229, 255, 0.2);
+      animation: pulseOrb 3.2s ease-in-out infinite, floatOrb 4.5s ease-in-out infinite;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-orb::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      animation: spinRing 10s linear infinite;
+      top: -6px;
+      left: -6px;
+      padding: 6px;
+      box-sizing: content-box;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.1);
+    }
+
+    .ai-orb i {
+      font-size: 2.2rem;
+      color: white;
+      filter: drop-shadow(0 0 15px #00E5FF);
+      z-index: 2;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 50px #00E5FF, 0 0 100px rgba(0, 229, 255, 0.2); }
+      50% { transform: scale(1.04); box-shadow: 0 0 70px #7FE8FF, 0 0 140px rgba(127, 232, 255, 0.3); }
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============================================================
+       TYPOGRAPHY
+     ============================================================ */
+    .brand {
+      font-family: 'Orbitron', monospace;
+      font-weight: 800;
+      font-size: 1.8rem;
+      text-align: center;
+      background: linear-gradient(135deg, #EAF6FF 0%, #7FE8FF 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand span {
+      color: #00E5FF;
+      -webkit-text-fill-color: #00E5FF;
+      background: none;
+    }
+
+    .welcome {
+      font-weight: 700;
+      font-size: 1.4rem;
+      text-align: center;
+      color: #EAF6FF;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8EBBC6;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+      font-weight: 400;
+      line-height: 1.6;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtitle i {
+      color: #00E5FF;
+      margin: 0 4px;
+    }
+
+    /* ============================================================
+       FORM
+     ============================================================ */
+    .login-form {
+      position: relative;
+      z-index: 2;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4D6A75;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1.5px solid rgba(127, 232, 255, 0.08);
+      border-radius: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: #00E5FF;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+      background: rgba(0, 229, 255, 0.02);
+    }
+
+    .input-wrap .icon-left {
+      padding: 0 0 0 16px;
+      color: #4D6A75;
+      font-size: 0.95rem;
+      transition: color 0.3s ease;
+      width: 44px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .input-wrap:focus-within .icon-left {
+      color: #00E5FF;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 14px 16px 14px 4px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #EAF6FF;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .input-wrap input::placeholder {
+      color: #4D6A75;
+      font-weight: 400;
+      font-size: 0.85rem;
+      opacity: 0.6;
+    }
+
+    .input-wrap .toggle-pwd {
+      padding: 0 16px 0 0;
+      color: #4D6A75;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      font-size: 1rem;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+
+    .input-wrap .toggle-pwd:hover {
+      color: #7FE8FF;
+    }
+
+    .input-error {
+      font-size: 0.7rem;
+      color: #FF4C4C;
+      margin-top: 4px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      min-height: 20px;
+    }
+
+    .input-error.show {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       REMEMBER & FORGOT
+     ============================================================ */
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 24px;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #8EBBC6;
+      cursor: pointer;
+    }
+
+    .remember-me input[type="checkbox"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid #4D6A75;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .remember-me input[type="checkbox"]:checked {
+      background: #00E5FF;
+      border-color: #00E5FF;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+    }
+
+    .remember-me input[type="checkbox"]:checked::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      color: #050A14;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 10px;
+    }
+
+    .forgot-link {
+      color: #4D6A75;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: color 0.2s ease;
+      font-weight: 500;
+    }
+
+    .forgot-link:hover {
+      color: #00E5FF;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
+    }
+
+    /* ============================================================
+       BUTTONS
+     ============================================================ */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #00E5FF, #0077AA);
+      border: none;
+      border-radius: 40px;
+      color: #050A14;
+      font-weight: 700;
+      font-size: 1.05rem;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 8px 40px rgba(0, 229, 255, 0.35);
+      background: linear-gradient(135deg, #33f0ff, #0088cc);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1.5px solid rgba(127, 232, 255, 0.1);
+      border-radius: 40px;
+      color: #8EBBC6;
+      font-weight: 600;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(127, 232, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: #EAF6FF;
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       DIVIDER
+     ============================================================ */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 20px 0;
+      color: #4D6A75;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.15), transparent);
+    }
+
+    /* ============================================================
+       SOCIAL LOGIN
+     ============================================================ */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(127, 232, 255, 0.06);
+      border-radius: 12px;
+      color: #8EBBC6;
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .social-btn:hover {
+      border-color: rgba(127, 232, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .social-btn i {
+      font-size: 1.2rem;
+    }
+
+    .social-btn.google i { color: #EA4335; }
+    .social-btn.github i { color: #EAF6FF; }
+    .social-btn.microsoft i { color: #0078D4; }
+
+    /* ============================================================
+       REGISTER
+     ============================================================ */
+    .register-section {
+      text-align: center;
+      margin-top: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .register-section span {
+      color: #4D6A75;
+      font-size: 0.9rem;
+    }
+
+    .register-section a {
+      color: #00E5FF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+
+    .register-section a:hover {
+      border-bottom-color: #00E5FF;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
+    }
+
+    /* ============================================================
+       SECURITY FEATURES
+     ============================================================ */
+    .security-features {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .security-feature {
+      text-align: center;
+      padding: 12px 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(127, 232, 255, 0.04);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .security-feature:hover {
+      border-color: rgba(127, 232, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .security-feature i {
+      font-size: 1.2rem;
+      color: #00E5FF;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .security-feature span {
+      font-size: 0.6rem;
+      color: #4D6A75;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ============================================================
+       FOOTER
+     ============================================================ */
+    .footer-text {
+      text-align: center;
+      margin-top: 20px;
+      color: #4D6A75;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-text i {
+      color: #00E5FF;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+     ============================================================ */
+    @media (max-width: 640px) {
+      body { padding: 16px; }
+      .login-card { padding: 32px 24px; border-radius: 32px; }
+      .brand { font-size: 1.6rem; }
+      .welcome { font-size: 1.2rem; }
+      .security-features { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 420px) {
+      .login-card { padding: 24px 16px; border-radius: 24px; }
+      .social-grid { grid-template-columns: 1fr; }
+      .brand { font-size: 1.4rem; }
+      .welcome { font-size: 1.05rem; }
+      .subtitle { font-size: 0.8rem; }
+      .flex-row { flex-direction: column; gap: 8px; align-items: flex-start; }
+      .input-wrap input { padding: 12px 12px 12px 4px; }
+      .input-wrap .icon-left { width: 36px; padding-left: 12px; }
+    }
+
+    /* ============================================================
+       ACCESSIBILITY
+     ============================================================ */
+    :focus-visible {
+      outline: 2px solid #00E5FF;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .login-wrapper { animation: none !important; }
+      .ai-orb { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PARTICLES
+     ============================================================ -->
+  <div id="particles" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MOUSE GLOW
+     ============================================================ -->
+  <div id="mouse-glow" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       LOGIN CARD
+     ============================================================ -->
+  <main class="login-wrapper" role="main" aria-label="JARVIS_X Login">
+    <div class="login-card">
+
+      <!-- Orb -->
+      <div class="orb-section" aria-hidden="true">
+        <div class="ai-orb">
+          <i class="fas fa-microchip"></i>
+        </div>
+      </div>
+
+      <!-- Brand -->
+      <div class="brand">JARVIS<span>_X</span></div>
+
+      <!-- Welcome -->
+      <h1 class="welcome">Welcome Back</h1>
+
+      <!-- Subtitle -->
+      <p class="subtitle">
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        Sign in to access your JARVIS_X Dashboard
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      </p>
+
+      <!-- ============================================================
+           LOGIN FORM
+           ============================================================ -->
+      <form class="login-form" id="loginForm" novalidate aria-label="Login form">
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <span class="icon-left"><i class="fas fa-envelope" aria-hidden="true"></i></span>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address" required />
+          </div>
+          <div class="input-error" id="emailError"><i class="fas fa-exclamation-circle"></i> <span>Please enter a valid email</span></div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="icon-left"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" aria-label="Password" required minlength="6" />
+            <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Toggle password visibility" tabindex="0">
+              <i class="fas fa-eye" id="pwdIcon"></i>
+            </button>
+          </div>
+          <div class="input-error" id="passwordError"><i class="fas fa-exclamation-circle"></i> <span>Password must be at least 6 characters</span></div>
+        </div>
+
+        <!-- Remember & Forgot -->
+        <div class="flex-row">
+          <label class="remember-me" for="remember">
+            <input type="checkbox" id="remember" checked /> Remember Me
+          </label>
+          <a href="#" class="forgot-link" aria-label="Forgot password">Forgot Password?</a>
+        </div>
+
+        <!-- Sign In Button -->
+        <button type="submit" class="btn-primary" id="loginBtn" aria-label="Sign in to JARVIS_X">
+          <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
+          Sign In
+        </button>
+
+        <!-- Guest Button -->
+        <button type="button" class="btn-secondary" aria-label="Continue as guest">
+          <i class="fas fa-user-astronaut" aria-hidden="true"></i>
+          Continue as Guest
+        </button>
+
+        <!-- Divider -->
+        <div class="divider" aria-hidden="true">OR</div>
+
+        <!-- Social Login -->
+        <div class="social-grid">
+          <a href="#" class="social-btn google" aria-label="Continue with Google">
+            <i class="fab fa-google"></i> Google
+          </a>
+          <a href="#" class="social-btn github" aria-label="Continue with GitHub">
+            <i class="fab fa-github"></i> GitHub
+          </a>
+          <a href="#" class="social-btn microsoft" aria-label="Continue with Microsoft">
+            <i class="fab fa-microsoft"></i> Microsoft
+          </a>
+        </div>
+
+        <!-- Register -->
+        <div class="register-section">
+          <span>Don't have an account?</span>
+          <a href="register.html" aria-label="Create an account">Create Account →</a>
+        </div>
+
+      </form>
+
+      <!-- ============================================================
+           SECURITY FEATURES
+           ============================================================ -->
+      <div class="security-features">
+        <div class="security-feature">
+          <i class="fas fa-lock"></i>
+          <span>Secure Login</span>
+        </div>
+        <div class="security-feature">
+          <i class="fas fa-microchip"></i>
+          <span>Offline AI Ready</span>
+        </div>
+        <div class="security-feature">
+          <i class="fas fa-shield-alt"></i>
+          <span>Encrypted Data</span>
+        </div>
+        <div class="security-feature">
+          <i class="fas fa-bolt"></i>
+          <span>Fast Auth</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer-text">
+        <i class="fas fa-microchip" aria-hidden="true"></i>
+        Powered by JARVIS_X Offline AI Operating System
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       JAVASCRIPT
+     ============================================================ -->
+  <script>
+    "use strict";
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+      /* ============================================================
+         1. MOUSE GLOW
+         ============================================================ */
+      const mouseGlow = document.getElementById('mouse-glow');
+      if (mouseGlow) {
+        document.addEventListener('mousemove', function(e) {
+          mouseGlow.style.left = e.clientX + 'px';
+          mouseGlow.style.top = e.clientY + 'px';
+        }, { passive: true });
+      }
+
+      /* ============================================================
+         2. PARTICLES
+         ============================================================ */
+      const particlesContainer = document.getElementById('particles');
+      if (particlesContainer) {
+        for (let i = 0; i < 30; i++) {
+          const p = document.createElement('div');
+          p.className = 'particle';
+          const size = Math.random() * 6 + 2;
+          p.style.width = size + 'px';
+          p.style.height = size + 'px';
+          p.style.left = Math.random() * 100 + '%';
+          p.style.animationDuration = (Math.random() * 25 + 20) + 's';
+          p.style.animationDelay = (Math.random() * 20) + 's';
+          p.style.opacity = Math.random() * 0.15 + 0.05;
+          particlesContainer.appendChild(p);
+        }
+      }
+
+      /* ============================================================
+         3. TOGGLE PASSWORD VISIBILITY
+         ============================================================ */
+      const togglePwd = document.getElementById('togglePwd');
+      const password = document.getElementById('password');
+      const pwdIcon = document.getElementById('pwdIcon');
+
+      if (togglePwd && password) {
+        togglePwd.addEventListener('click', function() {
+          const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+          password.setAttribute('type', type);
+          pwdIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        });
+
+        togglePwd.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            togglePwd.click();
+          }
+        });
+      }
+
+      /* ============================================================
+         4. FORM VALIDATION
+         ============================================================ */
+      const form = document.getElementById('loginForm');
+      const email = document.getElementById('email');
+      const emailError = document.getElementById('emailError');
+      const passwordField = document.getElementById('password');
+      const passwordError = document.getElementById('passwordError');
+
+      function validateEmail(value) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(value);
+      }
+
+      function validateField(input, errorEl, validator, message) {
+        const value = input.value.trim();
+        const isValid = validator(value);
+        if (!value || !isValid) {
+          input.style.borderColor = '#FF4C4C';
+          errorEl.classList.add('show');
+          input.setAttribute('aria-invalid', 'true');
+          return false;
+        }
+        input.style.borderColor = '';
+        errorEl.classList.remove('show');
+        input.setAttribute('aria-invalid', 'false');
+        return true;
+      }
+
+      email.addEventListener('blur', function() {
+        validateField(this, emailError, validateEmail, 'Please enter a valid email');
+      });
+
+      email.addEventListener('input', function() {
+        if (this.style.borderColor === '#FF4C4C') {
+          validateField(this, emailError, validateEmail, 'Please enter a valid email');
+        }
+      });
+
+      passwordField.addEventListener('blur', function() {
+        const value = this.value;
+        const isValid = value.length >= 6;
+        if (!value || !isValid) {
+          this.style.borderColor = '#FF4C4C';
+          passwordError.classList.add('show');
+          this.setAttribute('aria-invalid', 'true');
+          return false;
+        }
+        this.style.borderColor = '';
+        passwordError.classList.remove('show');
+        this.setAttribute('aria-invalid', 'false');
+        return true;
+      });
+
+      passwordField.addEventListener('input', function() {
+        if (this.style.borderColor === '#FF4C4C') {
+          const value = this.value;
+          const isValid = value.length >= 6;
+          if (!value || !isValid) {
+            this.style.borderColor = '#FF4C4C';
+            passwordError.classList.add('show');
+            this.setAttribute('aria-invalid', 'true');
+          } else {
+            this.style.borderColor = '';
+            passwordError.classList.remove('show');
+            this.setAttribute('aria-invalid', 'false');
+          }
+        }
+      });
+
+      /* ============================================================
+         5. FORM SUBMIT
+         ============================================================ */
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const isEmailValid = validateField(email, emailError, validateEmail, 'Please enter a valid email');
+        const isPasswordValid = validateField(passwordField, passwordError, function(v) { return v.length >= 6; }, 'Password must be at least 6 characters');
+
+        if (isEmailValid && isPasswordValid) {
+          const btn = document.getElementById('loginBtn');
+          const originalText = btn.innerHTML;
+          btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Signing in...';
+          btn.disabled = true;
+
+          setTimeout(function() {
+            btn.innerHTML = '<i class="fas fa-check"></i> Welcome Back!';
+            btn.style.background = 'linear-gradient(135deg, #00FF99, #00b894)';
+
+            setTimeout(function() {
+              btn.innerHTML = originalText;
+              btn.style.background = '';
+              btn.disabled = false;
+              alert('✅ Successfully signed in! (Demo)');
+            }, 1500);
+          }, 1800);
+        }
+      });
+
+      /* ============================================================
+         6. BUTTON RIPPLE EFFECT
+         ============================================================ */
+      document.querySelectorAll('.btn-primary, .btn-secondary').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+          const rect = this.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          const size = Math.max(rect.width, rect.height);
+          ripple.style.width = ripple.style.height = size + 'px';
+          ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          this.appendChild(ripple);
+          setTimeout(function() {
+            ripple.remove();
+          }, 600);
+        });
+      });
+
+      /* ============================================================
+         7. FORGOT PASSWORD LINK
+         ============================================================ */
+      document.querySelector('.forgot-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('🔐 Password reset link would be sent to your email.');
+      });
+
+      /* ============================================================
+         8. GUEST BUTTON
+         ============================================================ */
+      document.querySelector('.btn-secondary').addEventListener('click', function() {
+        alert('👤 Continuing as Guest...');
+      });
+
+      /* ============================================================
+         9. SOCIAL LOGIN BUTTONS
+         ============================================================ */
+      document.querySelectorAll('.social-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const provider = this.classList.contains('google') ? 'Google' :
+                          this.classList.contains('github') ? 'GitHub' : 'Microsoft';
+          alert(`🔐 ${provider} authentication would be initiated.`);
+        });
+      });
+
+      console.log('🟦 JARVIS_X Login Page initialized successfully');
+    });
+  </script>
+
+</body>
+</html>
